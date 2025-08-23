@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>AI Support Bot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: sans-serif; max-width: 680px; margin: 40px auto; }
+    textarea { width: 100%; height: 100px; }
+    pre { background:#111; color:#0f0; padding:12px; white-space:pre-wrap }
+    button { padding: 10px 16px; }
+  </style>
+</head>
+<body>
+  <h1>AI Support Bot</h1>
+  <p>Type a message and hit Send:</p>
+  <textarea id="msg"></textarea><br />
+  <button id="send">Send</button>
+  <h3>Reply</h3>
+  <pre id="out"></pre>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $('send').onclick = async () => {
+      const message = $('msg').value.trim();
+      $('out').textContent = '…sending';
+      try {
+        const res = await fetch('/api/chatbot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        $('out').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        $('out').textContent = 'Network error: ' + e.message;
+      }
+    };
+  </script>
+</body>
+</html>
+
