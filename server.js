@@ -7,7 +7,9 @@ require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 5000;
 
-// middleware
+//security & middleware  (place BEFORE routes)
+const helmet = require('helmet');         // if you installed it
+app.use(helmet());
 app.use(cors());
 app.use(express.json());
         // add at the top with other requires
