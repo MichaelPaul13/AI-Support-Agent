@@ -9,13 +9,15 @@
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
     "express-rate-limit": "^8.0.1",
     "groq-sdk": "^0.30.0",
     "helmet": "^8.1.0",
-    "mongoose": "^8.5.0",
-    "openai": "^4.55.0"
+    "mongoose": "^8.18.0",
+    "nodemailer": "^7.0.6",
+    "openai": "^4.55.0",
+    "pino": "^9.9.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"

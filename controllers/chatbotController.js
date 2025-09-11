@@ -1,5 +1,5 @@
 // controllers/chatbotController.js
-const { generateResponse } = require('../services/groqService'); // or openaiService
+const { generateResponse } = require('../services/groqService');
 const Message = require('../models/message');
 
 async function handleChat(req, res) {
@@ -11,15 +11,14 @@ async function handleChat(req, res) {
 
     const reply = await generateResponse(message);
 
-    // Save to Mongo
-    await Message.create({ text: message, reply });
-
+    await Message.create({ text: message, reply }); // save conversation
     res.json({ reply });
   } catch (err) {
-    console.error('chatbot error:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
+    // PRINT everything useful in terminal, and return readable JSON
+    const details = err?.response?.data || err?.stack || String(err);
+    console.error('chatbot error:', details);
+    res.status(500).json({ error: err?.message || 'Internal Server Error', details });
   }
 }
 
 module.exports = { handleChat };
-
