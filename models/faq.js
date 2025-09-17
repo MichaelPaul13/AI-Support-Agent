@@ -1,12 +1,16 @@
+// models/faq.js
 const mongoose = require('mongoose');
 
-const schema = new mongoose.Schema({
-  q: String,
-  a: String,
-  tags: [String]
-});
+const faqSchema = new mongoose.Schema(
+  {
+    tenantId: { type: String, index: true, default: 'default' },
+    question: { type: String, required: true },
+    answer:   { type: String, required: true },
+    tags:     { type: [String], default: [] }
+  },
+  { timestamps: true }
+);
 
-// enable Mongo text search
-schema.index({ q: 'text', a: 'text', tags: 'text' });
+faqSchema.index({ tenantId: 1, question: 'text', answer: 'text', tags: 1 });
 
-module.exports = mongoose.model('FAQ', schema);
+module.exports = mongoose.model('Faq', faqSchema);

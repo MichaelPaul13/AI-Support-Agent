@@ -1,16 +1,14 @@
+// models/message.js
 const mongoose = require('mongoose');
 
-const schema = new mongoose.Schema(
+const messageSchema = new mongoose.Schema(
   {
-    threadId: { type: String, index: true },
+    tenantId: { type: String, index: true, default: 'default' },
+    role: { type: String, enum: ['user', 'assistant'], required: true },
     text: { type: String, required: true },
-    reply: { type: String, required: true },
-    rating: { type: String, enum: ['up', 'down', null], default: null }
+    source: { type: String, enum: ['AI', 'FAQ'], default: 'AI' } // track where the reply came from
   },
-  { timestamps: true }
+  { timestamps: { createdAt: 'createdAt', updatedAt: 'updatedAt' } }
 );
 
-// speed up recent history queries
-schema.index({ threadId: 1, createdAt: -1 });
-
-module.exports = mongoose.model('Message', schema);
+module.exports = mongoose.model('Message', messageSchema);

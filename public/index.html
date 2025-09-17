@@ -1,76 +1,46 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8" />
   <title>AI Support Bot</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
-    :root {
-      --bg:#0f131a; --panel:#111827; --text:#e6edf3; --muted:#9aa4b2; --border:#334155;
-      --user:#22c55e; --bot:#1f2937; --bubble:#0b1322; --card:#0f172a;
-      --accent:#22c55e;
-    }
-    html,body { margin:0; padding:0; background:var(--bg); color:var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
-    .wrap { max-width: 820px; margin: 32px auto; padding: 0 16px; }
-    h1 { font-size: 22px; margin: 0 0 12px; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .chat { display:flex; flex-direction:column; gap:10px; height: 58vh;
-      overflow:auto; padding: 8px 8px 0; margin-bottom: 12px; }
-    .bubble { position:relative; border-radius: 12px; padding: 10px 12px; line-height: 1.35; }
-    .bubble.bot  { background: var(--bot); color: var(--text); align-self:flex-start; }
-    .bubble.user { background: #12351f; color: #d0ffe1; align-self:flex-end; }
-    .bubble .copy {
-      position:absolute; right:8px; top:8px; border:1px solid var(--border);
-      background:var(--panel); color:var(--text); border-radius:6px;
-      padding:4px 6px; cursor:pointer; opacity:.6;
-    }
-    .bubble .copy:hover { opacity:1; }
-    .ts { font-size:12px; opacity:.6; margin-top:6px; }
-    .composer { display:flex; gap:8px; align-items:flex-end; }
-    textarea#msg {
-      flex:1; min-height:56px; max-height:30vh; resize:vertical;
-      background:#0b1220; color:var(--text); border:1px solid var(--border);
-      border-radius: 10px; padding: 12px;
-    }
-    button#send, button#newChat {
-      background: var(--accent); color:#002b10; font-weight:600; border:none;
-      padding:10px 14px; border-radius:10px; cursor:pointer;
-    }
-    button#newChat { background:#1f2937; color:#e6edf3; border:1px solid var(--border); }
-    .status { font-size:12px; color:var(--muted); margin-top:6px; display:flex; gap:8px; }
-    .typing { opacity:.85; }
-    /* markdown defaults */
-    .content code { background:#0b1220; padding:1px 4px; border-radius:4px; }
-    .content pre { background:#0b1220; padding:12px; border-radius:8px; overflow:auto; }
-    .content ul { margin: 6px 0 6px 18px; }
+    :root { --bg:#0d1117; --panel:#0f172a; --text:#dbeafe; --me:#16a34a; --bot:#1f2937; --meta:#94a3b8; }
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:900px;margin:32px auto;padding:0 16px}
+    h1{font-weight:600}
+    .panel{background:var(--panel);border:1px solid #243041;border-radius:12px;padding:16px}
+    .chat{display:flex;flex-direction:column;gap:10px;height:58vh;overflow:auto;margin-bottom:12px;padding-right:4px}
+    .bubble{max-width:85%;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px}
+    .me{align-self:flex-end;background:var(--me);color:#041b0a;border-top-right-radius:6px}
+    .bot{align-self:flex-start;background:#1e293b;border-top-left-radius:6px}
+    .meta{font-size:12px;color:var(--meta);display:flex;gap:8px;align-items:center}
+    .copy{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px;background:#0b1220}
+    .composer{display:flex;gap:8px;align-items:flex-end}
+    textarea{flex:1;background:#0b1220;color:var(--text);border:1px solid #233047;border-radius:10px;padding:12px;min-height:56px}
+    button{background:#16a34a;border:none;color:#041b0a;font-weight:600;border-radius:8px;padding:10px 14px;cursor:pointer}
+    .status{display:flex;gap:8px;margin-top:6px;color:#94a3b8;font-size:12px}
+    .typing{opacity:.8}
   </style>
-  <script defer src="/app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
 </head>
 <body>
   <div class="wrap">
-    <h1>AI Support Bot</h1>
+    <h1>AI Support Bot <small style="font-size:12px;color:#94a3b8">tenant: <span id="tenant">default</span></small></h1>
     <div class="panel">
       <div id="chat" class="chat" aria-live="polite"></div>
 
       <div class="composer">
-        <button id="newChat" type="button" title="Start a new chat">New chat</button>
         <textarea id="msg" placeholder="Describe your issue..."></textarea>
         <button id="send" type="button">Send</button>
       </div>
 
       <div class="status">
-        <span id="conn">Connected to localhost</span>
+        <span>Connected to localhost</span>
         <span id="typing" class="typing" style="display:none">· typing…</span>
       </div>
     </div>
   </div>
+
+  <script src="/app.js" defer></script>
 </body>
 </html>

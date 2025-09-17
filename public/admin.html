@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Admin · FAQ Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --bg:#0d1117; --panel:#0f172a; --text:#dbeafe; --muted:#93a3b8; --green:#16a34a; --red:#ef4444; }
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:900px;margin:32px auto;padding:0 16px}
+    .panel{background:var(--panel);border:1px solid #223046;border-radius:12px;padding:16px}
+    h1{margin:0 0 16px}
+    label{display:block;margin:8px 0 4px;color:var(--muted)}
+    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #233047;background:#0b1220;color:var(--text)}
+    .row{display:flex;gap:12px}
+    .row > div{flex:1}
+    button{background:var(--green);color:#041b0a;border:none;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600}
+    table{width:100%;border-collapse:collapse;margin-top:16px}
+    th,td{padding:10px;border-bottom:1px solid #223046;text-align:left;font-size:14px}
+    .danger{background:var(--red);color:#fff}
+    .muted{color:var(--muted);font-size:12px}
+    .topbar{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .topbar input{width:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Admin · FAQ Manager</h1>
+
+    <div class="panel">
+      <div class="topbar">
+        <label>Tenant:&nbsp;<input id="tenant" placeholder="clientA" /></label>
+        <label>Admin key:&nbsp;<input id="adminkey" placeholder="supersecret-admin-key" /></label>
+        <button id="saveKeys">Save</button>
+        <span class="muted">Saved to localStorage for this browser.</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Question</label>
+          <input id="q" placeholder="e.g., What are your business hours?" />
+        </div>
+        <div>
+          <label>Tags (comma-separated)</label>
+          <input id="tags" placeholder="hours,time" />
+        </div>
+      </div>
+
+      <label>Answer</label>
+      <textarea id="a" rows="4" placeholder="We’re open Mon–Fri 9am–6pm local time."></textarea>
+      <div style="margin-top:10px;display:flex;gap:10px">
+        <button id="add">Add / Update FAQ</button>
+        <button id="reload">Reload List</button>
+      </div>
+
+      <table id="list">
+        <thead>
+          <tr><th>Question</th><th>Tags</th><th>Updated</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const els = {
+      tenant:  document.getElementById('tenant'),
+      key:     document.getElementById('adminkey'),
+      save:    document.getElementById('saveKeys'),
+      q:       document.getElementById('q'),
+      a:       document.getElementById('a'),
+      tags:    document.getElementById('tags'),
+      add:     document.getElementById('add'),
+      reload:  document.getElementById('reload'),
+      tbody:   document.querySelector('#list tbody'),
+    };
+
+    // load saved
+    els.tenant.value = localStorage.getItem('tenantKey') || 'default';
+    els.key.value    = localStorage.getItem('adminKey') || ('');
+
+    els.save.onclick = () => {
+      localStorage.setItem('tenantKey', els.tenant.value.trim());
+      localStorage.setItem('adminKey',  els.key.value.trim());
+      alert('Saved. Reloading…'); location.reload();
+    };
+
+    async function list() {
+      const t = localStorage.getItem('tenantKey') || 'default';
+      const k = localStorage.getItem('adminKey')  || '';
+      els.tbody.innerHTML = '<tr><td colspan="4" class="muted">Loading…</td></tr>';
+      const res = await fetch('/api/chatbot/faq/list?ts=' + Date.now(), {
+        headers: { 'x-tenant-key': t, 'x-admin-key': k }
+      });
+      const rows = await res.json();
+      els.tbody.innerHTML = '';
+      for (const r of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(r.question)}</td>
+          <td>${(r.tags||[]).join(', ')}</td>
+          <td>${new Date(r.updatedAt).toLocaleString()}</td>
+          <td><button class="danger" data-id="${r._id}">Delete</button></td>
+        `;
+        els.tbody.appendChild(tr);
+      }
+      els.tbody.querySelectorAll('button.danger').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm('Delete this FAQ?')) return;
+          const t = localStorage.getItem('tenantKey') || 'default';
+          const k = localStorage.getItem('adminKey')  || '';
+          await fetch('/api/chatbot/faq/' + b.dataset.id, {
+            method: 'DELETE',
+            headers: { 'x-tenant-key': t, 'x-admin-key': k }
+          });
+          list();
+        };
+      });
+    }
+
+    els.reload.onclick = list;
+
+    els.add.onclick = async () => {
+      const t = localStorage.getItem('tenantKey') || 'default';
+      const k = localStorage.getItem('adminKey')  || '';
+      const body = {
+        question: els.q.value.trim(),
+        answer:   els.a.value.trim(),
+        tags:     els.tags.value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+      if (!body.question || !body.answer) return alert('Question and answer are required.');
+      const res = await fetch('/api/chatbot/faq', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-tenant-key': t, 'x-admin-key': k },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(()=>({}));
+        return alert('Failed: ' + (j.error || res.status));
+      }
+      els.q.value = ''; els.a.value = ''; els.tags.value = '';
+      list();
+    };
+
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+    list();
+  </script>
+</body>
+</html>

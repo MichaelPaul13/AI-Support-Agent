@@ -1,28 +1,34 @@
-const nodemailer = require('nodemailer');
+// services/ticketService.js
+const https = require('https');
+const url = require('url');
+require('dotenv').config();
 
-function mailer() {
-  if (!process.env.SMTP_HOST) {
-    // Email disabled; let caller skip quietly
-    return null;
-  }
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: 587,
-    secure: false,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+function postWebhook(webhookUrl, payload) {
+  return new Promise((resolve, reject) => {
+    const u = url.parse(webhookUrl);
+    const body = Buffer.from(JSON.stringify(payload));
+    const opts = {
+      hostname: u.hostname,
+      path: u.path,
+      port: u.port || 443,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': body.length }
+    };
+    const req = https.request(opts, res => {
+      res.on('data', () => {});
+      res.on('end', resolve);
+    });
+    req.on('error', reject);
+    req.write(body);
+    req.end();
   });
 }
 
-async function createTicket({ from = 'bot@compuentech.com', subject, text }) {
-  const tx = mailer();
-  if (!tx) return { ok: false, disabled: true };
-  await tx.sendMail({
-    from,
-    to: process.env.SUPPORT_EMAIL_TO,
-    subject,
-    text
-  });
-  return { ok: true };
+async function notifySlack({ tenantKey, message, reply }) {
+  const webhook = process.env.SLACK_WEBHOOK_URL;
+  if (!webhook) return;
+  const payload = { text: `*New chat (${tenantKey})*\n*User:* ${message}\n*Bot:* ${reply}` };
+  await postWebhook(webhook, payload);
 }
 
-module.exports = { createTicket };
+module.exports = { notifySlack };

@@ -17,7 +17,7 @@
     "mongoose": "^8.18.0",
     "nodemailer": "^7.0.6",
     "openai": "^4.55.0",
-    "pino": "^9.9.0"
+    "pino": "^9.9.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"

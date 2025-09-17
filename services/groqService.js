@@ -4,24 +4,21 @@ require('dotenv').config();
 
 const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-async function generateResponse(message) {
-  if (!process.env.GROQ_API_KEY) throw new Error('Missing GROQ_API_KEY');
-
-  // Try one of these if your account doesn’t have the other:
-  const model = 'llama-3.1-8b-instant'; // alt: 'llama3-8b-8192'
-
+async function generateResponse(userMessage, { tenantId = 'default' } = {}) {
   const completion = await client.chat.completions.create({
-    model,
+    model: 'llama-3.1-8b-instant', // fast & cheap
     messages: [
-      { role: 'system', content: 'You are the Component Technologies Support Bot. Be concise, helpful and professional.' },
-      { role: 'user',   content: message }
+      {
+        role: 'system',
+        content:
+          `You are a helpful, concise support bot for tenant "${tenantId}".` +
+          ` If you give instructions, use short steps.`
+      },
+      { role: 'user', content: userMessage }
     ],
-    temperature: 0.3,
+    temperature: 0.2
   });
-
-  const text = completion.choices?.[0]?.message?.content?.trim();
-  if (!text) throw new Error('Empty Groq response');
-  return text;
+  return completion.choices[0].message.content;
 }
 
 module.exports = { generateResponse };
