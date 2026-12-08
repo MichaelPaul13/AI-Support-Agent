@@ -26,7 +26,10 @@ function postWebhook(webhookUrl, payload) {
 
 async function notifySlack({ tenantKey, message, reply }) {
   const webhook = process.env.SLACK_WEBHOOK_URL;
-  if (!webhook) return;
+  if (!webhook || !webhook.trim()) {
+    console.warn('SLACK_WEBHOOK_URL is not set; skipping Slack notification');
+    return;
+  }
   const payload = { text: `*New chat (${tenantKey})*\n*User:* ${message}\n*Bot:* ${reply}` };
   await postWebhook(webhook, payload);
 }
