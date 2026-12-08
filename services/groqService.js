@@ -1,8 +1,8 @@
 // services/groqService.js
 const Groq = require('groq-sdk');
-require('dotenv').config();
+const { requiredEnv } = require('../config/env');
 
-const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const client = new Groq({ apiKey: requiredEnv('GROQ_API_KEY') });
 
 async function generateResponse(userMessage, { tenantId = 'default' } = {}) {
   const completion = await client.chat.completions.create({

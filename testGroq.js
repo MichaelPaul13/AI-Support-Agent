@@ -1,9 +1,16 @@
 // testGroq.js
 const Groq = require('groq-sdk');
-require('dotenv').config();
+const { requiredEnv } = require('./config/env');
 
 (async () => {
-  const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  let apiKey;
+  try {
+    apiKey = requiredEnv('GROQ_API_KEY');
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+  const client = new Groq({ apiKey });
   try {
     const r = await client.chat.completions.create({
       model: 'llama-3.1-8b-instant', // or 'llama3-8b-8192'

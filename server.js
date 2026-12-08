@@ -5,7 +5,16 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
 const path = require('path');
-require('dotenv').config();
+const { requiredEnv } = require('./config/env');
+
+for (const name of ['MONGODB_URI', 'GROQ_API_KEY', 'ADMIN_API_KEY']) {
+  try {
+    requiredEnv(name);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+}
 
 const { tenantMiddleware } = require('./middleware/tenant'); // <-- NEW
 
@@ -35,7 +44,7 @@ app.use(tenantMiddleware);
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Mongo connect (yours unchanged)
-mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
+mongoose.connect(requiredEnv('MONGODB_URI'), { serverSelectionTimeoutMS: 10000 })
   .then(() => console.log(JSON.stringify({ level: 30, msg: 'Connected to MongoDB Atlas' })))
   .catch(err => { console.error('Mongo error:', err.message); process.exit(1); });
 

@@ -2,10 +2,17 @@
 const express = require('express');
 const router = express.Router();
 const Faq = require('../models/faq');
+const { requiredEnv } = require('../config/env');
 
 function adminAuth(req,res,next){
+  let expected;
+  try {
+    expected = requiredEnv('ADMIN_API_KEY');
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
   const k = req.header('X-Admin-Key') || req.header('x-admin-key');
-  if (!k || k !== process.env.ADMIN_API_KEY) {
+  if (!k || k !== expected) {
     return res.status(401).json({ error: 'Admin auth required' });
   }
   next();

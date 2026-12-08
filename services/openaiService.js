@@ -1,11 +1,8 @@
 const OpenAI = require('openai');
-require('dotenv').config();
-
-const apiKey = process.env.OPENAI_API_KEY;
-const client = apiKey ? new OpenAI({ apiKey }) : null;
+const { requiredEnv } = require('../config/env');
 
 async function generateWithOpenAI(messages) {
-  if (!client) throw new Error('OPENAI_API_KEY not set');
+  const client = new OpenAI({ apiKey: requiredEnv('OPENAI_API_KEY') });
   const completion = await client.chat.completions.create({
     model: 'gpt-4o-mini',
     temperature: 0.2,

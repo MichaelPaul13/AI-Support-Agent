@@ -5,6 +5,7 @@ const { handleChat } = require('../controllers/chatbotController');
 const Faq = require('../models/faq');
 const Message = require('../models/message');
 const { usageLimiter } = require('../middleware/usage');
+const { requiredEnv } = require('../config/env');
 
 // POST /api/chatbot  (chat) — apply usage limit here
 router.post('/', usageLimiter(), handleChat);
@@ -65,7 +66,13 @@ router.get('/history', async (req, res) => {
 });
 
 function adminCheck(req, res, next) {
-  if ((req.headers['x-admin-key'] || '') !== (process.env.ADMIN_API_KEY || '')) {
+  let expected;
+  try {
+    expected = requiredEnv('ADMIN_API_KEY');
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+  if ((req.headers['x-admin-key'] || '') !== expected) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   next();
